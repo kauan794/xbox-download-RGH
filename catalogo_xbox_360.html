@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Xbox 360 RGH</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+ --green:#0f7b0f;
+ --dark:#0b0b0b;
+ --card:#161616;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:'Poppins',sans-serif;
+ background:radial-gradient(circle at top,#1a1a1a,#000);
+ color:#fff;
+}
+header{
+ background:linear-gradient(135deg,#107c10,#1db954);
+ padding:50px 20px;
+ text-align:center;
+}
+header h1{font-size:3rem;margin:0}
+header p{opacity:.9}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:20px;
+ background:#000;
+ padding:15px;
+}
+nav a{color:#fff;text-decoration:none;font-weight:600}
+section{max-width:1200px;margin:auto;padding:40px 20px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+ gap:25px;
+}
+.card{
+ background:linear-gradient(160deg,#1f1f1f,#0e0e0e);
+ border-radius:18px;
+ overflow:hidden;
+ box-shadow:0 10px 30px rgba(0,0,0,.6);
+ transition:.3s;
+}
+.card:hover{transform:translateY(-8px)}
+.card img{width:100%;height:320px;object-fit:cover}
+.card .info{padding:15px}
+.card h3{margin:0}
+.badge{
+ display:inline-block;
+ background:var(--green);
+ padding:4px 10px;
+ border-radius:20px;
+ font-size:.75rem;
+ margin:6px 0;
+}
+.card a{
+ display:block;
+ margin-top:10px;
+ text-align:center;
+ background:#107c10;
+ color:#fff;
+ text-decoration:none;
+ padding:10px;
+ border-radius:10px;
+ font-weight:600;
+}
+footer{background:#000;text-align:center;padding:20px;opacity:.7}
+#adminPanel{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.95);
+ padding:40px;
+ z-index:9999;
+ overflow:auto;
+}
+#adminPanel h2{color:#1db954}
+input,textarea{
+ width:100%;
+ padding:10px;
+ border-radius:8px;
+ border:none;
+ margin:6px 0;
+}
+button{
+ background:#1db954;
+ border:none;
+ padding:10px 15px;
+ border-radius:8px;
+ font-weight:700;
+ cursor:pointer;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Xbox 360 RGH</h1>
+<p>Download de Jogos RGH</p>
+</header>
+<nav>
+<a href="#jogos">jogos</a>
+<a href="#sobre">Sobre</a>
+</nav>
+<section id="jogos">
+<h2>Jogos</h2>
+<input id="search" placeholder="Buscar jogo..." style="margin-bottom:20px">
+<select id="filterGenero" style="margin-bottom:20px">
+ <option value="">Todos os gêneros</option>
+</select>
+<div class="grid" id="games"></div>
+</section>
+<section id="sobre">
+<h2>Sobre o site</h2>
+<p>Este site é para o download de jogos xbox 360 RGH.</p>
+</section>
+<footer>Projeto WN rgh • Xbox 360</footer>
+<img id="adminIcon" src="https://upload.wikimedia.org/wikipedia/commons/5/50/Xbox_360_Controller_White.jpg" style="position:fixed;bottom:10px;right:10px;width:40px;height:40px;opacity:0.35;cursor:pointer;z-index:99999;border-radius:8px;transition:.3s" title="Admin" />
+<div id="adminPanel">
+<h2>Painel do Administrador</h2>
+<p>Adicionar novo jogo</p>
+<input id="nome" placeholder="Nome do jogo">
+<input id="genero" placeholder="Gênero">
+<input id="imagem" placeholder="Link da capa">
+<textarea id="descricao" placeholder="Descrição"></textarea>
+<input id="link" placeholder="Link (referência ou loja)">
+<button onclick="addGame()">Adicionar jogo</button>
+<button onclick="closeAdmin()">Fechar painel</button>
+</div>
+<script>
+const gamesEl = document.getElementById('games');
+const searchEl = document.getElementById('search');
+const filterEl = document.getElementById('filterGenero');
+let jogos = JSON.parse(localStorage.getItem('jogos360')) || [];
+
+function render(){
+ const busca = searchEl.value.toLowerCase();
+ const generoSel = filterEl.value;
+ gamesEl.innerHTML = '';
+
+ const generos = [...new Set(jogos.map(j => j.genero))];
+ filterEl.innerHTML = '<option value="">Todos os gêneros</option>';
+ generos.forEach(g => filterEl.innerHTML += `<option value="${g}">${g}</option>`);
+ filterEl.value = generoSel;
+
+ jogos.forEach((j,i)=>{
+  if((!busca || j.nome.toLowerCase().includes(busca)) && (!generoSel || j.genero === generoSel)){
+   gamesEl.innerHTML += `
+   <div class="card">
+    <img src="${j.img}" />
+    <div class="info">
+     <h3>${j.nome}</h3>
+     <span class="badge">${j.genero}</span>
+     <p>${j.desc}</p>
+     <a href="${j.link}" target="_blank">Ver link</a>
+     <button onclick="editGame(${i})" style="margin-top:8px">Editar</button>
+     <button onclick="removeGame(${i})" style="margin-top:8px;background:#a00">Remover</button>
+    </div>
+   </div>`;
+  }
+ });
+}
+
+function editGame(i){
+ const j = jogos[i];
+ nome.value = j.nome;
+ genero.value = j.genero;
+ imagem.value = j.img;
+ descricao.value = j.desc;
+ link.value = j.link;
+ jogos.splice(i,1);
+ localStorage.setItem('jogos360',JSON.stringify(jogos));
+ render();
+}
+
+function removeGame(i){
+ if(confirm('Remover este jogo?')){
+  jogos.splice(i,1);
+  localStorage.setItem('jogos360',JSON.stringify(jogos));
+  render();
+ }
+}
+
+function addGame(){
+ const j={
+  nome:nome.value,
+  genero:genero.value,
+  img:imagem.value,
+  desc:descricao.value,
+  link:link.value
+ };
+ jogos.push(j);
+ localStorage.setItem('jogos360',JSON.stringify(jogos));
+ render();
+ nome.value=genero.value=imagem.value=descricao.value=link.value='';
+}
+
+function openAdmin(){
+ const s = prompt('Senha do admin:');
+ if(s === '7410'){
+  document.getElementById('adminPanel').style.display = 'block';
+ }
+}
+
+function closeAdmin(){
+ document.getElementById('adminPanel').style.display = 'none';
+}
+
+document.getElementById('adminIcon').addEventListener('click', openAdmin);
+searchEl.addEventListener('input', render);
+filterEl.addEventListener('change', render);
+
+render();
+</script>
+</body>
+</html>
